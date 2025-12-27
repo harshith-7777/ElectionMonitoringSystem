@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Election Monitoring System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Election Monitoring & Transparency Portal</h1>
+    <div id="user-info">
+      <span id="current-role-label">Not logged in</span>
+      <button id="logout-btn" class="btn ghost hidden">Logout</button>
+    </div>
+  </header>
+
+  <!-- Role selection / login -->
+  <section id="login-section" class="card">
+    <h2>Select Role</h2>
+    <p>Choose how you want to participate in monitoring this election.</p>
+    <div class="role-grid">
+      <button class="role-btn" data-role="admin">Admin</button>
+      <button class="role-btn" data-role="citizen">Citizen</button>
+      <button class="role-btn" data-role="observer">Election Observer</button>
+      <button class="role-btn" data-role="analyst">Data Analyst</button>
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <main id="app" class="hidden">
+    <!-- Common election info (for civic engagement) -->
+    <section class="card">
+      <h2>Election Overview</h2>
+      <div class="overview-grid">
+        <div>
+          <h3>Key Dates</h3>
+          <ul id="key-dates-list">
+            <!-- Filled by JS -->
+          </ul>
+        </div>
+        <div>
+          <h3>Process Steps</h3>
+          <ol id="process-steps-list">
+            <!-- Filled by JS -->
+          </ol>
+        </div>
+        <div>
+          <h3>Live Status</h3>
+          <p id="election-status-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citizen panel -->
+    <section id="citizen-panel" class="card role-panel hidden">
+      <h2>Citizen Dashboard</h2>
+      <p>Track the election, report issues, and join civic discussions.</p>
+
+      <h3>Report an Issue</h3>
+      <form id="citizen-issue-form" class="flex-form">
+        <input type="text" id="citizen-location" placeholder="Polling station / area" required>
+        <select id="citizen-issue-type" required>
+          <option value="">Select type</option>
+          <option>Violence / Intimidation</option>
+          <option>Voter List Problem</option>
+          <option>Malfunctioning EVM / Machine</option>
+          <option>Bribery / Vote Buying</option>
+          <option>Other Irregularity</option>
+        </select>
+        <textarea id="citizen-description" placeholder="Describe what you observed" required></textarea>
+        <button type="submit" class="btn primary">Submit Report</button>
+      </form>
+
+      <h3>Recent Citizen Reports</h3>
+      <ul id="citizen-reports-list" class="reports-list"></ul>
+
+      <h3>Civic Discussion Wall</h3>
+      <form id="discussion-form" class="flex-form">
+        <input type="text" id="discussion-name" placeholder="Your name or nickname" required>
+        <textarea id="discussion-message" placeholder="Share your thoughts about the election" required></textarea>
+        <button type="submit" class="btn">Post</button>
+      </form>
+      <ul id="discussion-list" class="discussion-list"></ul>
+    </section>
+
+    <!-- Observer panel -->
+    <section id="observer-panel" class="card role-panel hidden">
+      <h2>Observer Dashboard</h2>
+      <p>Record observations and flag anomalies from the field.</p>
+
+      <h3>Observer Checklist (Polling Station)</h3>
+      <form id="observer-checklist-form" class="checklist">
+        <label><input type="checkbox" name="opening_on_time"> Polling station opened on time</label>
+        <label><input type="checkbox" name="materials_available"> All required materials available</label>
+        <label><input type="checkbox" name="secrecy_respected"> Secrecy of vote respected</label>
+        <label><input type="checkbox" name="staff_neutral"> Polling staff are neutral</label>
+        <label><input type="checkbox" name="no_campaigning"> No campaigning inside 100 meters</label>
+        <textarea id="observer-notes" placeholder="Additional notes"></textarea>
+        <button type="submit" class="btn primary">Save Observation</button>
+      </form>
+
+      <h3>Observer Anomaly Report</h3>
+      <form id="observer-anomaly-form" class="flex-form">
+        <input type="text" id="observer-location" placeholder="Polling station / area" required>
+        <select id="observer-severity" required>
+          <option value="">Severity</option>
+          <option>Low</option>
+          <option>Medium</option>
+          <option>High</option>
+        </select>
+        <textarea id="observer-description" placeholder="Describe the anomaly" required></textarea>
+        <button type="submit" class="btn danger">Report Anomaly</button>
+      </form>
+
+      <h3>Observer Reports</h3>
+      <ul id="observer-reports-list" class="reports-list"></ul>
+    </section>
+
+    <!-- Data analyst panel -->
+    <section id="analyst-panel" class="card role-panel hidden">
+      <h2>Analytics Dashboard</h2>
+      <p>Monitor real-time reports and election health indicators.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Reports</h3>
+          <p id="stat-total-reports">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>High Severity Issues</h3>
+          <p id="stat-high-severity">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Polling Stations Flagged</h3>
+          <p id="stat-unique-locations">0</p>
+        </div>
+        <div class="stat-card">
+          <h3>Citizen vs Observer</h3>
+          <p id="stat-citizen-vs-observer">0 / 0</p>
+        </div>
+      </div>
+
+      <h3>Reports by Type</h3>
+      <ul id="stat-by-type" class="stats-list"></ul>
+
+      <h3>Live Feed</h3>
+      <ul id="live-feed" class="live-feed"></ul>
+    </section>
+
+    <!-- Admin panel -->
+    <section id="admin-panel" class="card role-panel hidden">
+      <h2>Admin Console</h2>
+      <p>Manage configuration, review all reports, and ensure platform security.</p>
+
+      <h3>Election Settings</h3>
+      <form id="settings-form" class="settings-form">
+        <label>
+          Election name
+          <input type="text" id="setting-name" required>
+        </label>
+        <label>
+          Status
+          <select id="setting-status">
+            <option>Upcoming</option>
+            <option>Voting</option>
+            <option>Counting</option>
+            <option>Completed</option>
+          </select>
+        </label>
+        <label>
+          Information banner
+          <input type="text" id="setting-banner">
+        </label>
+        <button type="submit" class="btn primary">Save Settings</button>
+      </form>
+
+      <h3>All Reports (Citizen + Observer)</h3>
+      <ul id="admin-all-reports" class="reports-list"></ul>
+
+      <h3>Security Tools</h3>
+      <button id="btn-clear-data" class="btn danger">Clear All Local Data</button>
+      <span class="hint">Use only in testing. In production, data should be stored on a secure server.</span>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Designed to inspire new voters with transparent and fair election information.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
